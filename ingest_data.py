@@ -46,7 +46,8 @@ def ingest_data(
     first_chunk.head(0).to_sql(
         name=target_table,
         con=engine,
-        if_exists="replace"
+        if_exists="replace",
+        index=False
     )
 
     print(f"Table {target_table} created")
@@ -54,7 +55,10 @@ def ingest_data(
     first_chunk.to_sql(
         name=target_table,
         con=engine,
-        if_exists="append"
+        if_exists="append",
+        index=False,
+        method="multi",
+        chunksize=10000
     )
     print(f"INserted first chunk: {len(first_chunk)}")
 
@@ -62,7 +66,10 @@ def ingest_data(
         df_chunk.to_sql(
             name=target_table,
             con=engine,
-            if_exists="append"
+            if_exists="append",
+            index=False,
+            method="multi",
+            chunksize=10000
         )
         print(f"Inserted chunk: {len(df_chunk)}")
     
@@ -79,20 +86,10 @@ def ingest_data(
 @click.option('--chunksize', default=100000, type=int, help='Chunk size for ingestion')
 @click.option('--target-table', default='yellow_taxi_data', help='Target table name')
 def main(pg_user, pg_pass, pg_host, pg_port, pg_db, year, month, chunksize, target_table):
-    pg_user = 'root'
-    pg_pass = 'root'
-    pg_host = 'localhost'
-    pg_port = '5432'
-    pg_db = 'ny_taxi'
-    year = 2021
-    month = 1
-    chunksize = 100000
-    target_table = 'yellow_taxi_data'
 
     engine = create_engine(f'postgresql://{pg_user}:{pg_pass}@{pg_host}:{pg_port}/{pg_db}')
     url_prefix = 'https://github.com/DataTalksClub/nyc-tlc-data/releases/download/yellow'
-
-    url = f'{url_prefix}/yellow_tripdata_{year:04d}-{month:02d}.csv.gz'
+    url = f'{url_prefix}/yellow_tripdata_{year}-{month:02d}.csv.gz'
 
     ingest_data(
         url=url,
