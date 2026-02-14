@@ -60,3 +60,40 @@ WHERE tpep_dropoff_datetime BETWEEN '2024-03-01' AND '2024-03-15';
 SELECT distinct(VendorID)
 FROM `zoomcamp.yellow_taxi_optimized`
 WHERE tpep_dropoff_datetime BETWEEN '2024-03-01' AND '2024-03-15';
+
+*****HOMEWORK 4*****
+
+--question 4
+
+SELECT
+    pickup_zone,
+    SUM(revenue_monthly_total_amount) AS total_revenue_2020
+FROM `project-764327a3-812c-442b-870.dbt_jmendoncajunior.fct_monthly_zone_revenue`
+WHERE service_type = 'Green'
+  AND EXTRACT(YEAR FROM revenue_month) = 2020
+GROUP BY pickup_zone
+ORDER BY total_revenue_2020 DESC
+LIMIT 1;
+
+-- question 5
+
+  SELECT
+    SUM(total_monthly_trips) AS total_trips_oct_2019
+FROM `project-764327a3-812c-442b-870.dbt_jmendoncajunior.fct_monthly_zone_revenue`
+WHERE service_type = 'Green'
+  AND revenue_month = DATE '2019-10-01';
+
+
+-- question 6
+
+CREATE OR REPLACE EXTERNAL TABLE `project-764327a3-812c-442b-870.nytaxi.fhv_tripdata`
+OPTIONS (
+  format = 'CSV',
+  compression = 'GZIP',
+  skip_leading_rows = 1,
+  uris = [
+    'gs://kestra-zoomcamp-janio-demo/fhv_tripdata_2019-*.csv.gz'
+  ]
+);
+
+SELECT COUNT(*) FROM `project-764327a3-812c-442b-870.dbt_jmendoncajunior.stg_fhv_tripdata`

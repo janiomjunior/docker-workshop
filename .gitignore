@@ -214,3 +214,5 @@ __marimo__/
 echo "ny_taxi_postgres_data/" >> .gitignore
 taxi_zone_lookup.csv:Zone.Identifier
 taxi_zone_lookup.csv
+*.csv.gz
+
